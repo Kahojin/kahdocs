@@ -6,7 +6,7 @@ import (
 	"io/fs"
 )
 
-//go:embed defaults templates skills system.md
+//go:embed defaults templates skills launcher system.md
 var files embed.FS
 
 // DefaultConfig is the embedded default configuration (TOML).
@@ -30,6 +30,15 @@ func SystemDoc() string {
 		panic(err)
 	}
 	return string(b)
+}
+
+// Launcher returns an embedded launcher file (kd, kd.cmd, kd-resolve.ps1).
+func Launcher(name string) []byte {
+	b, err := files.ReadFile("launcher/" + name)
+	if err != nil {
+		panic(err)
+	}
+	return b
 }
 
 // FS exposes the embedded tree (read-only).

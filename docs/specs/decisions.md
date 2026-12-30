@@ -44,6 +44,7 @@ restamps markers whose stamp disagrees with the history. `kd spec verify` writes
 and refuses unrecorded marker changes.
 
 ## History
+- 2026-12-30T20:18 ; Kahojin ; verified
 - 2026-12-19T23:00 ; Kahojin ; + lifecycle>D-k7wc35
 - 2026-12-19T23:00 ; Kahojin ; + record>D-2njfbf
 - 2026-12-19T23:00 ; Kahojin ; + lifecycle>D-ry4hdo

@@ -12,6 +12,7 @@ import (
 	"github.com/kahojin/kahdocs/internal/index"
 	"github.com/kahojin/kahdocs/internal/integrate"
 	"github.com/kahojin/kahdocs/internal/migrate"
+	"github.com/kahojin/kahdocs/internal/version"
 )
 
 func init() { commands = append(commands, migrateCommand) }
@@ -74,6 +75,7 @@ func migrateCommand(a *app) *cobra.Command {
 				return fmt.Errorf("not inside a git repository: %s", a.workDir)
 			}
 			opts.Constraint = constraint()
+			opts.KdVersion = version.Release()
 			plan, err := migrate.Run(root, opts)
 			if err != nil {
 				return err

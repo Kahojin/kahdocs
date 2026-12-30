@@ -4,14 +4,14 @@ type: decision
 title: kd is distributed through public releases and a pinned launcher per project
 author: Kahojin
 created: 2026-12-30T15:16+01:00
-status: accepted
-status_at: 2026-12-30T19:10+01:00
+status: implemented
+status_at: 2026-12-30T20:18+01:00
 priority: high
 targets: integration cli
 plan: publication
 supersedes:
 superseded_by:
-implemented_at:
+implemented_at: 2026-12-30T20:18+01:00
 approved_by: Kahojin
 approved_at: 2026-12-30T19:10+01:00
 audited:

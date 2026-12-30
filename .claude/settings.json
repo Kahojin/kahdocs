@@ -4,7 +4,7 @@
       {
         "hooks": [
           {
-            "command": "kd sync --quiet",
+            "command": "sh \"${CLAUDE_PROJECT_DIR:-.}/.kahdocs/kd\" sync --quiet || echo \"kd unavailable: Kahdocs rules not refreshed (see .kahdocs/system.md)\"",
             "type": "command"
           }
         ]
@@ -15,7 +15,10 @@
     "ask": [
       "Bash(kd decision accept:*)",
       "Bash(kd decision supersede:*)",
-      "Bash(kd decision revoke:*)"
+      "Bash(kd decision revoke:*)",
+      "Bash(.kahdocs/kd decision accept:*)",
+      "Bash(.kahdocs/kd decision supersede:*)",
+      "Bash(.kahdocs/kd decision revoke:*)"
     ]
   }
 }

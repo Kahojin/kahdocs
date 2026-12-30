@@ -42,6 +42,7 @@ and `.kahdocs/` (`[refs].scan_exclude` applied, binaries and files over 1 MB ski
 git `:(glob)` semantics with brace expansion (`internal/glob`).
 
 ## History
+- 2026-12-30T20:18 ; Kahojin ; verified
 - 2026-12-30T14:29 ; Kahojin ; verified
 - 2026-12-30T14:28 ; Kahojin ; verified
 - 2026-12-19T23:00 ; Kahojin ; + history>D-fu5tbi

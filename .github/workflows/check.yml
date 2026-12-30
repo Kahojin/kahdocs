@@ -1,0 +1,21 @@
+# Reusable workflow for projects using Kahdocs: `kd check` over a pull request, through the
+# project launcher (.kahdocs/kd), so the pinned kd version runs. A project calls it with
+#   jobs: { check: { uses: kahojin/kahdocs/.github/workflows/check.yml@v<version>, with: { base: ${{ github.base_ref }} } } }
+# or lets `kd sync` write that caller ([integration].github_actions = true).
+name: check
+on:
+  workflow_call:
+    inputs:
+      base:
+        description: branch the pull request targets
+        type: string
+        required: true
+jobs:
+  kd-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: kd check
+        run: sh .kahdocs/kd check --base "origin/${{ inputs.base }}"

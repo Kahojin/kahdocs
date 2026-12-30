@@ -40,6 +40,7 @@ Duplicate decision ids are reported as a probable merge conflict, status/folder 
 move, replay errors as possibly merged concurrent entries.
 
 ## History
+- 2026-12-30T20:18 ; Kahojin ; verified
 - 2026-12-30T14:29 ; Kahojin ; verified
 - 2026-12-30T14:28 ; Kahojin ; verified
 - 2026-12-19T23:00 ; Kahojin ; + conflicts>D-nbc27f

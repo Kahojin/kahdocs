@@ -26,6 +26,7 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	os.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	os.Setenv("KD_BIN", bin) // the project launcher runs this build
 	code := m.Run()
 	os.RemoveAll(dir)
 	os.Exit(code)
@@ -48,7 +49,8 @@ func TestInitAndSync(t *testing.T) {
 		t.Fatalf("sync not idempotent:\n%s", out)
 	}
 	// user entries in settings.json are kept
-	e.Write(".claude/settings.json", `{"permissions": {"deny": ["Read(**/.env)"], "ask": ["Bash(git push:*)"]}, "model": "x"}`)
+	e.Write(".claude/settings.json", `{"permissions": {"deny": ["Read(**/.env)"], "ask": ["Bash(git push:*)"]}, "model": "x",
+		"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "kd sync --quiet"}]}]}}`)
 	e.ok("sync")
 	var s struct {
 		Permissions struct{ Deny, Ask []string }
@@ -58,8 +60,24 @@ func TestInitAndSync(t *testing.T) {
 	if err := json.Unmarshal([]byte(e.Read(".claude/settings.json")), &s); err != nil {
 		t.Fatal(err)
 	}
-	if s.Model != "x" || len(s.Permissions.Deny) != 1 || len(s.Permissions.Ask) != 4 || s.Hooks["SessionStart"] == nil {
+	if s.Model != "x" || len(s.Permissions.Deny) != 1 || len(s.Permissions.Ask) != 7 || s.Hooks["SessionStart"] == nil {
 		t.Fatalf("settings merge: %+v", s)
+	}
+	if settings := e.Read(".claude/settings.json"); strings.Count(settings, "sync --quiet") != 1 || !strings.Contains(settings, `.kahdocs/kd\" sync --quiet`) {
+		t.Fatalf("old SessionStart entry not moved to the launcher:\n%s", settings)
+	}
+	// launchers: generated, executable in git, fixed line endings
+	if mode := e.Git("ls-files", "-s", ".kahdocs/kd"); !strings.HasPrefix(mode, "100755") {
+		t.Fatalf("launcher mode: %q", mode)
+	}
+	if !strings.Contains(e.Read(".kahdocs/kd.cmd"), "\r\n") || strings.Contains(e.Read(".kahdocs/kd"), "\r") || !e.Exists(".kahdocs/kd-resolve.ps1") {
+		t.Fatal("launcher line endings")
+	}
+	if !strings.Contains(e.Read(".claude/skills/kahdocs-decision/SKILL.md"), "`.kahdocs/kd decision accept`") {
+		t.Fatal("skills do not call the launcher")
+	}
+	if !strings.Contains(e.Git("config", "--get", "merge.kahdocs.driver"), "sh .kahdocs/kd merge-driver") {
+		t.Fatal("merge driver does not call the launcher")
 	}
 	e.fails(2, "init")
 
@@ -86,10 +104,26 @@ func TestFreshInit(t *testing.T) {
 		t.Fatal(out)
 	}
 	cfg := e.Read(".kahdocs/config.toml")
-	if !strings.Contains(cfg, `kahdocs = ">=0.4,<0.5"`) || !strings.Contains(cfg, `docs_root = "documentation"`) {
+	if !strings.Contains(cfg, `kahdocs = ">=0.4,<0.5"`) || !strings.Contains(cfg, `kd_version = "0.4.0"`) || !strings.Contains(cfg, `docs_root = "documentation"`) {
 		t.Fatal(cfg)
 	}
 	e.ok("check")
+}
+
+func TestPin(t *testing.T) {
+	e := setup(t)
+	e.ok("pin", "0.4.3")
+	if !strings.Contains(e.Read(".kahdocs/config.toml"), `kd_version = "0.4.3"`) {
+		t.Fatal(e.Read(".kahdocs/config.toml"))
+	}
+	_, warns := e.check()
+	contains(t, warns, "the project pins kd 0.4.3")
+	e.Write(".kahdocs/config.toml", "kahdocs = \">=0.4,<0.5\"\n")
+	e.fails(2, "pin", "0.5.0")
+	e.ok("pin")
+	if cfg := e.Read(".kahdocs/config.toml"); !strings.Contains(cfg, "kahdocs = \">=0.4,<0.5\"\nkd_version = \"0.4.0\"\n") {
+		t.Fatal(cfg)
+	}
 }
 
 func TestCommitHookTrailers(t *testing.T) {
@@ -179,5 +213,18 @@ func TestJSONOutputs(t *testing.T) {
 	code, out := e.kd("check", "--json", "--strict")
 	if code != 1 || !json.Valid([]byte(out)) {
 		t.Errorf("failing check: exit %d\n%s", code, out)
+	}
+}
+
+func TestGitHubActionsWorkflow(t *testing.T) {
+	e := setup(t)
+	if e.Exists(".github/workflows/kahdocs.yml") {
+		t.Fatal("workflow written while github_actions is off")
+	}
+	e.Write(".kahdocs/config.toml", e.Read(".kahdocs/config.toml")+"\n[integration]\ngithub_actions = true\n")
+	e.ok("sync")
+	wf := e.Read(".github/workflows/kahdocs.yml")
+	if !strings.Contains(wf, "uses: kahojin/kahdocs/.github/workflows/check.yml@v0.4.0") || !strings.Contains(wf, "base: ${{ github.base_ref }}") {
+		t.Fatal(wf)
 	}
 }

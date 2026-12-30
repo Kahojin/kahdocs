@@ -1,2 +1,4 @@
 * text=auto eol=lf
 docs/**/*.md merge=kahdocs
+.kahdocs/kd text eol=lf
+.kahdocs/kd.cmd text eol=crlf

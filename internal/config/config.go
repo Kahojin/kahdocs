@@ -116,9 +116,10 @@ type Rules struct {
 }
 
 type Integration struct {
-	Claude      bool `toml:"claude"`
-	GitHooks    bool `toml:"git_hooks"`
-	MergeDriver bool `toml:"merge_driver"`
+	Claude        bool `toml:"claude"`
+	GitHooks      bool `toml:"git_hooks"`
+	MergeDriver   bool `toml:"merge_driver"`
+	GitHubActions bool `toml:"github_actions"`
 }
 
 type Audit struct {
@@ -134,7 +135,8 @@ type Budget struct {
 
 // Config is the configuration in force plus values derived from it.
 type Config struct {
-	Kahdocs       string          `toml:"kahdocs"` // version constraint, project file only
+	Kahdocs       string          `toml:"kahdocs"`    // version constraint, project file only
+	KdVersion     string          `toml:"kd_version"` // exact version run by the project launcher
 	SchemaVersion int             `toml:"schema_version"`
 	Project       Project         `toml:"project"`
 	Header        Header          `toml:"header"`
@@ -412,4 +414,27 @@ func Has(list []string, v string) bool {
 		}
 	}
 	return false
+}
+
+var topLevelKey = func(key string) *regexp.Regexp {
+	return regexp.MustCompile(`(?m)^` + regexp.QuoteMeta(key) + `\s*=.*$`)
+}
+
+// SetTopLevel writes `key = "value"` in a project configuration file: the existing line is
+// replaced, otherwise the line is added after the `kahdocs` constraint (or at the top).
+func SetTopLevel(path, key, value string) error {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	text := strings.ReplaceAll(string(raw), "\r\n", "\n")
+	line := fmt.Sprintf("%s = %q", key, value)
+	if rx := topLevelKey(key); rx.MatchString(text) {
+		text = rx.ReplaceAllLiteralString(text, line)
+	} else if loc := topLevelKey("kahdocs").FindStringIndex(text); loc != nil {
+		text = text[:loc[1]] + "\n" + line + text[loc[1]:]
+	} else {
+		text = line + "\n" + text
+	}
+	return os.WriteFile(path, []byte(text), 0o644)
 }

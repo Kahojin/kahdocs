@@ -64,7 +64,7 @@ func initCommand(a *app) *cobra.Command {
 			if _, err := os.Stat(path); err == nil {
 				return &exitError{ExitError, fmt.Errorf("%s/%s already exists: use `kd sync`", config.Dir, config.File)}
 			}
-			text := fmt.Sprintf("# Kahdocs project configuration: overrides of the defaults (`kd config` prints them all).\nkahdocs = %q\nschema_version = 1\n", constraint())
+			text := fmt.Sprintf("# Kahdocs project configuration: overrides of the defaults (`kd config` prints them all).\nkahdocs = %q\nkd_version = %q\nschema_version = 1\n", constraint(), version.Release())
 			if docsRoot != "" && docsRoot != "docs" {
 				text += fmt.Sprintf("\n[project]\ndocs_root = %q\n", strings.Trim(filepath.ToSlash(docsRoot), "/"))
 			}

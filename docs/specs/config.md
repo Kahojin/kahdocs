@@ -17,6 +17,15 @@ default (`config.Build`), unknown keys are refused. The `kahdocs` key pins the e
 merged tree. The repository root is the git top level; without `.kahdocs/config.toml` the
 repository is not a project.
 
+## Pinning
+KHD:Decisions:pinning D-h3gj5c @2026-12-30T20:18
+
+`kahdocs` is a constraint the running binary must satisfy; `kd_version` is the exact version the
+project launcher runs (spec:integration#distribution). `kd init` and `kd migrate` write both;
+`kd pin [<version>]` rewrites `kd_version` in place (`config.SetTopLevel`) and refuses a version
+outside the constraint. The binary's version is set at release build time
+(`internal/version.Version`); `kd check` warns when `kd_version` is missing or differs from it.
+
 ## Timestamps
 KHD:Decisions:timestamps D-ae7eil @2026-12-19T23:00
 
@@ -32,6 +41,8 @@ references and `TODO(<id>)` are built once from the configuration (`derive`). Ex
 sets `decision = true`.
 
 ## History
+- 2026-12-30T20:18 ; Kahojin ; + pinning>D-h3gj5c
+- 2026-12-30T20:18 ; Kahojin ; ++ pinning
 - 2026-12-19T23:00 ; Kahojin ; + timestamps>D-ae7eil
 - 2026-12-19T23:00 ; Kahojin ; + project-config>D-3m3k5k
 - 2026-12-19T23:00 ; Kahojin ; ++ project-config ; ++ timestamps

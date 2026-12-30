@@ -2,6 +2,8 @@
 #
 # A project overrides keys in `.kahdocs/config.toml`: tables are merged key by key, any other
 # value replaces the default. `kd config` prints the configuration in force.
+# Project-only keys: `kahdocs` (version constraint) and `kd_version` (exact version run by the
+# launcher .kahdocs/kd, set with `kd pin`).
 
 schema_version = 1
 
@@ -139,6 +141,7 @@ startup_glob = "**"           # a `code:` equal to this yields a rule without `p
 claude = true                 # skills, rules, ask rules and SessionStart hook in .claude/
 git_hooks = true              # prepare-commit-msg hook (Decisions: and Approved-by: trailers)
 merge_driver = true           # history-aware merge driver for the docs root
+github_actions = false        # write .github/workflows/kahdocs.yml (kd check --base on pull requests)
 
 # ── Audit ──────────────────────────────────────────────────────────────────────────────────
 [audit]

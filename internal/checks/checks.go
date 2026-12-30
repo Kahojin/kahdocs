@@ -15,6 +15,7 @@ import (
 	"github.com/kahojin/kahdocs/internal/index"
 	"github.com/kahojin/kahdocs/internal/integrate"
 	"github.com/kahojin/kahdocs/internal/refs"
+	"github.com/kahojin/kahdocs/internal/version"
 )
 
 // Levels.
@@ -490,6 +491,12 @@ func (r *run) warnings() {
 				r.add(Warning, d.Rel, 0, "size", "%d lines (warn above %d): consider splitting", len(d.Lines), limit)
 			}
 		}
+	}
+	switch {
+	case cfg.KdVersion == "":
+		r.add(Warning, config.Dir+"/"+config.File, 0, "version.pin", "no kd_version: the launcher .kahdocs/kd cannot pick a version — run `kd pin`")
+	case cfg.KdVersion != version.Release():
+		r.add(Warning, config.Dir+"/"+config.File, 0, "version.pin", "the project pins kd %s, this is kd %s: run `.kahdocs/kd`, or `kd pin` to move the project", cfg.KdVersion, version.Version)
 	}
 	if cfg.Integration.Claude {
 		if missing := integrate.ConsentRulesMissing(cfg); len(missing) > 0 {

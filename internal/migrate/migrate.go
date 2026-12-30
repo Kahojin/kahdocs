@@ -24,6 +24,7 @@ type Options struct {
 	LegacyConfig string // path of the 0.3 docs.toml, relative to the repository (default: docs/_meta/docs.toml)
 	DryRun       bool
 	Constraint   string // version constraint written in the new configuration
+	KdVersion    string // exact version written to kd_version (run by the project launcher)
 	Timezone     string // IANA zone written to [project].timezone and used for every converted date
 }
 
@@ -197,7 +198,7 @@ func put(m map[string]any, path string, v any) {
 }
 
 // newConfig builds the overrides of .kahdocs/config.toml from the 0.3 configuration.
-func newConfig(l *legacy, constraint, timezone string) (string, []string, error) {
+func newConfig(l *legacy, constraint, kdVersion, timezone string) (string, []string, error) {
 	defaults := config.Defaults().Merged
 	over := map[string]any{}
 	var notices []string
@@ -269,7 +270,7 @@ func newConfig(l *legacy, constraint, timezone string) (string, []string, error)
 	}
 	text := "# Kahdocs project configuration: overrides of the defaults (`kd config` prints them all).\n" +
 		"# Migrated from Kahdocs 0.3.\n" +
-		fmt.Sprintf("kahdocs = %q\nschema_version = 1\n\n", constraint) + string(body)
+		fmt.Sprintf("kahdocs = %q\nkd_version = %q\nschema_version = 1\n\n", constraint, kdVersion) + string(body)
 	if timezone == "" {
 		notices = append(notices, "dates converted in the system zone: pass --timezone to pin the project zone")
 	}
@@ -387,7 +388,7 @@ func Run(root string, o Options) (*Plan, error) {
 	if err != nil {
 		return nil, err
 	}
-	cfgText, notices, err := newConfig(l, o.Constraint, o.Timezone)
+	cfgText, notices, err := newConfig(l, o.Constraint, o.KdVersion, o.Timezone)
 	if err != nil {
 		return nil, err
 	}

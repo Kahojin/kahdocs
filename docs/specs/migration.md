@@ -30,6 +30,7 @@ Lines of other tracked files still describing the 0.3 engine (its commands, meta
 fields) are reported as `stale`, not rewritten. The 0.3 meta folder is left in place.
 
 ## History
+- 2026-12-30T20:18 ; Kahojin ; verified
 - 2026-12-30T14:29 ; Kahojin ; verified
 - 2026-12-30T14:28 ; Kahojin ; verified
 - 2026-12-30T14:14 ; Kahojin ; verified

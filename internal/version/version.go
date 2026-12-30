@@ -7,8 +7,19 @@ import (
 	"strings"
 )
 
-// Version of the kd binary. Pre-release suffixes ("-dev") are ignored by constraints.
-const Version = "0.4.0-dev"
+// Version of the kd binary, set at release build time
+// (-ldflags "-X github.com/kahojin/kahdocs/internal/version.Version=0.4.0").
+// Pre-release suffixes ("-dev") are ignored by constraints.
+var Version = "0.4.0-dev"
+
+// Release returns the version without its pre-release or build suffix ("0.4.0-dev" -> "0.4.0").
+func Release() string {
+	v := strings.TrimPrefix(Version, "v")
+	if i := strings.IndexAny(v, "-+"); i >= 0 {
+		v = v[:i]
+	}
+	return v
+}
 
 // Parse returns the numeric parts of a version ("0.4.0-dev" -> [0 4 0]).
 func Parse(v string) ([]int, error) {

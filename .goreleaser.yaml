@@ -1,0 +1,29 @@
+# Release build of kd: one binary per platform, checksums, on every v* tag (.github/workflows/release.yml).
+version: 2
+project_name: kd
+
+builds:
+  - id: kd
+    main: ./cmd/kd
+    binary: kd
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/kahojin/kahdocs/internal/version.Version={{ .Version }}
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+
+archives:
+  - formats: [binary]
+    # the project launcher (.kahdocs/kd, kd-resolve.ps1) downloads exactly this name
+    name_template: "kd_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  use: git
+  sort: asc

@@ -11,6 +11,7 @@ import (
 
 	"github.com/kahojin/kahdocs/internal/cli"
 	"github.com/kahojin/kahdocs/internal/testrepo"
+	"github.com/kahojin/kahdocs/internal/version"
 )
 
 const spec = "docs/specs/billing/payouts.md"
@@ -25,7 +26,7 @@ func newRepo(t *testing.T) *testrepo.Repo { return testrepo.New(t) }
 func setup(t *testing.T) *env {
 	t.Helper()
 	r := testrepo.New(t)
-	r.Write(".kahdocs/config.toml", "[project]\ntimezone = \"Europe/Paris\"\n")
+	r.Write(".kahdocs/config.toml", "kd_version = \""+version.Release()+"\"\n[project]\ntimezone = \"Europe/Paris\"\n")
 	r.Write("backend/payouts/service.py", "def pay():\n    return 1\n")
 	e := &env{Repo: r}
 	e.ok("sync")
