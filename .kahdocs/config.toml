@@ -1,0 +1,11 @@
+# Kahdocs project configuration: overrides of the defaults (`kd config` prints them all).
+# Migrated from Kahdocs 0.3.
+kahdocs = ">=0.4,<0.5"
+schema_version = 1
+
+[project]
+timezone = "Europe/Paris"
+
+[refs]
+# Kahdocs source: fixtures, examples and embedded docs are not real references
+scan_exclude = ['.claude/**', '.kahdocs/**', 'internal/assets/**', 'internal/**/testdata/**', 'internal/**/*_test.go']

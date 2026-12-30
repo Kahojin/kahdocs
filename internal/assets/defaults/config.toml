@@ -1,0 +1,152 @@
+# Kahdocs default configuration, embedded in kd.
+#
+# A project overrides keys in `.kahdocs/config.toml`: tables are merged key by key, any other
+# value replaces the default. `kd config` prints the configuration in force.
+
+schema_version = 1
+
+# ── Project ────────────────────────────────────────────────────────────────────────────────
+[project]
+docs_root = "docs"            # relative to the repository root
+language = "en"               # language of the project's docs (headings, prose); keys stay English
+author = "git"                # "git" = git config user.name; any other value is used verbatim
+timezone = ""                 # IANA zone of every timestamp (e.g. "Europe/Paris"); "" = system local zone
+
+# ── Front-matter ───────────────────────────────────────────────────────────────────────────
+# Strict subset: one `key: value` per line between two `---` lines, no nesting.
+# List fields hold space-separated values on one line (ids and globs contain no spaces).
+[header]
+delimiter = "---"
+list_fields = ["code", "targets", "supersedes", "superseded_by", "aliases"]
+common_required = ["id", "type", "title"]
+
+# ── Types ──────────────────────────────────────────────────────────────────────────────────
+# folder           : where documents of this type live, relative to docs_root ("" = anywhere)
+# id_pattern       : regex an id must match (decisions: built from [decision])
+# path_mirrors_id  : the file path must equal <folder>/<id>.md (a parent id may use <id>/README.md)
+# required/optional: front-matter fields besides common_required
+# markers          : sections carry decision markers and the doc carries a history
+# drift            : flag the doc when code covered by `code:` is committed after its last sync point
+[types.spec]
+folder = "specs"
+id_pattern = '^[a-z0-9-]+(/[a-z0-9-]+)*$'
+path_mirrors_id = true
+required = ["code"]
+optional = []
+markers = true
+drift = true
+
+[types.convention]
+folder = "conventions"
+id_pattern = '^[a-z0-9-]+(/[a-z0-9-]+)*$'
+path_mirrors_id = true
+required = ["code"]
+optional = []
+markers = true
+drift = false                 # broad globs: a drift signal would fire on every commit
+
+[types.decision]
+folder = "decisions"
+decision = true               # the type holding decisions
+required = ["author", "created", "status", "status_at", "priority"]
+optional = ["targets", "plan", "supersedes", "superseded_by", "implemented_at", "approved_by", "approved_at", "audited", "aliases"]
+markers = false
+drift = false
+
+[types.other]
+folder = ""
+id_pattern = '^[a-z0-9-]+(/[a-z0-9-]+)*$'
+path_mirrors_id = false
+required = ["purpose"]
+optional = ["code"]
+markers = false
+drift = false
+
+# ── Decisions ──────────────────────────────────────────────────────────────────────────────
+# A decision file lives at <folder>/<status>/<YYYY-MM>/<YYYYMMDD-HHMM>_<id>_<slug>.md,
+# month and timestamp taken from `created`.
+[decision]
+id_prefix = "D-"
+id_length = 6                 # random characters after the prefix
+id_alphabet = "abcdefghijklmnopqrstuvwxyz234567"   # lowercase base32
+statuses = ["open", "proposed", "accepted", "implemented", "superseded", "revoked"]
+initial_statuses = ["open", "proposed"]
+cited_by_docs = ["implemented"]          # the only statuses a section marker may cite
+pending = ["open", "proposed", "accepted"]
+consent_required = ["accepted", "superseded", "revoked"]   # transitions only the user approves
+frozen_from = "implemented"   # from this status on, body and header are frozen except mutable_fields
+immutable_fields = ["id", "type", "author", "created", "aliases"]
+mutable_fields = ["status", "status_at", "implemented_at", "audited", "superseded_by", "approved_by", "approved_at"]
+priorities = ["high", "medium", "low"]
+default_priority = "medium"
+
+[decision.transitions]
+open = ["proposed", "accepted", "superseded", "revoked"]
+proposed = ["open", "accepted", "superseded", "revoked"]
+accepted = ["implemented", "superseded", "revoked"]
+implemented = ["superseded", "revoked"]
+
+# ── Section markers ────────────────────────────────────────────────────────────────────────
+# Default rendering:  KHD:Decisions:<key> D-k3f7qa D-x7m2pb @2026-12-19T14:02
+[marker]
+prefix = "KHD:Decisions:"
+style = "inline"              # "inline" (visible) | "comment" (wrapped in <!-- -->)
+date_prefix = "@"
+key_pattern = '^[a-z0-9]+(-[a-z0-9]+)*$'
+
+# ── History ────────────────────────────────────────────────────────────────────────────────
+# Default line:  - 2026-12-19T14:02 ; author ; ++ key>D-k3f7qa ; + key>D-x7m2pb ; - key>D-aaaaaa ; -- key>D-bbbbbb
+[history]
+heading = "History"           # translate with the project language if wanted
+entry_prefix = "- "
+field_separator = " ; "
+link_separator = ">"
+id_separator = ","
+verified_keyword = "verified"
+
+[history.ops]
+add_section = "++"
+remove_section = "--"
+add_link = "+"
+remove_link = "-"
+
+# ── References ─────────────────────────────────────────────────────────────────────────────
+# Decision ids are recognised from [decision]; spec references read  spec:<id>#<key>
+[refs]
+spec_prefix = "spec:"
+key_separator = "#"
+todo_keyword = "TODO"         # pending work in code reads TODO(<decision id>)
+scan_exclude = [".claude/**", ".kahdocs/**"]   # tracked paths never scanned for references (globs)
+legacy_patterns = []          # regexes of pre-Kahdocs citations, used during a migration only
+
+# ── Code coverage ──────────────────────────────────────────────────────────────────────────
+# Only git-tracked files exist for the engine; .gitignore is respected by construction.
+[code]
+exclude = []                  # e.g. "**/tests/**", "**/*.svg", "package-lock.json"
+
+# ── Generated Claude Code rules (not versioned, regenerated by `kd sync`) ──────────────────
+[rules]
+output_dir = ".claude/rules"  # relative to the repository root
+file_prefix = "khd-"          # the engine only writes and deletes files carrying this prefix
+include_pending = true        # pending decisions targeting the doc
+include_related = true        # docs referenced by the doc (spec:<id> references)
+inline_conventions = false    # copy a convention's body into its rule
+inline_max_lines = 80         # ... only below this size
+startup_glob = "**"           # a `code:` equal to this yields a rule without `paths:` (loaded at startup)
+
+# ── Integration ────────────────────────────────────────────────────────────────────────────
+[integration]
+claude = true                 # skills, rules, ask rules and SessionStart hook in .claude/
+git_hooks = true              # prepare-commit-msg hook (Decisions: and Approved-by: trailers)
+merge_driver = true           # history-aware merge driver for the docs root
+
+# ── Audit ──────────────────────────────────────────────────────────────────────────────────
+[audit]
+review_statuses = ["accepted"]
+review_after_days = 90        # since `audited`, or `status_at` when never audited
+
+# ── Guidelines (warnings, never errors) ────────────────────────────────────────────────────
+[budget]
+spec_lines_target = [200, 500]
+spec_lines_warn = 700
+always_loaded_tokens = 15000

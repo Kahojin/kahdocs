@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+/kd
+/kd.exe
+/dist/
+# kd: generated rules (kd sync)
+/.claude/rules/khd-*

@@ -1,0 +1,21 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "kd sync --quiet",
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "ask": [
+      "Bash(kd decision accept:*)",
+      "Bash(kd decision supersede:*)",
+      "Bash(kd decision revoke:*)"
+    ]
+  }
+}
