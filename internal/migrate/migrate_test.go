@@ -82,7 +82,10 @@ Relies on D0002 later.
 - v2 ; TODAY ; kahojin ; ++ gate>D0001
 - v1 ; 2026-11-10 ; kahojin
 `)
-	r.Replace("docs/specs/billing/payouts.md", "TODAY", time.Now().Format("2006-01-02"))
+	// the entry's day in the project zone, like the commit time the migration compares it with
+	// (a runner in UTC crosses midnight one hour before Paris)
+	paris, _ := time.LoadLocation("Europe/Paris")
+	r.Replace("docs/specs/billing/payouts.md", "TODAY", time.Now().In(paris).Format("2006-01-02"))
 	r.Write("backend/pay.py", "# TODO(D0002) gate\n# D00099 is not an id\n")
 	r.Write("env/app.env.example", "# value from D0002\n")
 	r.Write("CLAUDE.md", "Docs: run `python docs/_meta/engine/docs.py check`.\nNothing here.\n")
@@ -135,7 +138,6 @@ Relies on D0002 later.
 	// the converted entry carries the time of the commit that wrote it (same day)
 	committed := strings.TrimSpace(r.Git("log", "-1", "--format=%cI", "--", "docs/specs/billing/payouts.md"))
 	ct, _ := time.Parse(time.RFC3339, committed)
-	paris, _ := time.LoadLocation("Europe/Paris")
 	stamp := ct.In(paris).Format("2006-01-02T15:04")
 	spec := r.Read("docs/specs/billing/payouts.md")
 	for _, want := range []string{"KHD:Decisions:gate " + d1 + " @" + stamp, "- " + stamp + " ; kahojin ; ++ gate>" + d1, "- 2026-11-10T00:00 ; kahojin", "Relies on " + d2} {

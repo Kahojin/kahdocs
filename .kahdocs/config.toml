@@ -1,7 +1,7 @@
 # Kahdocs project configuration: overrides of the defaults (`kd config` prints them all).
 # Migrated from Kahdocs 0.3.
 kahdocs = ">=0.4,<0.5"
-kd_version = "0.4.0"
+kd_version = "0.4.1"
 schema_version = 1
 
 [project]

@@ -2,6 +2,7 @@ package cli_test
 
 import (
 	"encoding/json"
+	"github.com/kahojin/kahdocs/internal/version"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -104,7 +105,7 @@ func TestFreshInit(t *testing.T) {
 		t.Fatal(out)
 	}
 	cfg := e.Read(".kahdocs/config.toml")
-	if !strings.Contains(cfg, `kahdocs = ">=0.4,<0.5"`) || !strings.Contains(cfg, `kd_version = "0.4.0"`) || !strings.Contains(cfg, `docs_root = "documentation"`) {
+	if !strings.Contains(cfg, `kahdocs = ">=0.4,<0.5"`) || !strings.Contains(cfg, `kd_version = "`+version.Release()+`"`) || !strings.Contains(cfg, `docs_root = "documentation"`) {
 		t.Fatal(cfg)
 	}
 	e.ok("check")
@@ -112,16 +113,16 @@ func TestFreshInit(t *testing.T) {
 
 func TestPin(t *testing.T) {
 	e := setup(t)
-	e.ok("pin", "0.4.3")
-	if !strings.Contains(e.Read(".kahdocs/config.toml"), `kd_version = "0.4.3"`) {
+	e.ok("pin", "0.4.9")
+	if !strings.Contains(e.Read(".kahdocs/config.toml"), `kd_version = "0.4.9"`) {
 		t.Fatal(e.Read(".kahdocs/config.toml"))
 	}
 	_, warns := e.check()
-	contains(t, warns, "the project pins kd 0.4.3")
+	contains(t, warns, "the project pins kd 0.4.9")
 	e.Write(".kahdocs/config.toml", "kahdocs = \">=0.4,<0.5\"\n")
 	e.fails(2, "pin", "0.5.0")
 	e.ok("pin")
-	if cfg := e.Read(".kahdocs/config.toml"); !strings.Contains(cfg, "kahdocs = \">=0.4,<0.5\"\nkd_version = \"0.4.0\"\n") {
+	if cfg := e.Read(".kahdocs/config.toml"); !strings.Contains(cfg, "kahdocs = \">=0.4,<0.5\"\nkd_version = \""+version.Release()+"\"\n") {
 		t.Fatal(cfg)
 	}
 }
@@ -224,7 +225,7 @@ func TestGitHubActionsWorkflow(t *testing.T) {
 	e.Write(".kahdocs/config.toml", e.Read(".kahdocs/config.toml")+"\n[integration]\ngithub_actions = true\n")
 	e.ok("sync")
 	wf := e.Read(".github/workflows/kahdocs.yml")
-	if !strings.Contains(wf, "uses: kahojin/kahdocs/.github/workflows/check.yml@v0.4.0") || !strings.Contains(wf, "base: ${{ github.base_ref }}") {
+	if !strings.Contains(wf, "uses: kahojin/kahdocs/.github/workflows/check.yml@v"+version.Release()) || !strings.Contains(wf, "base: ${{ github.base_ref }}") {
 		t.Fatal(wf)
 	}
 }

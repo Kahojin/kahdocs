@@ -10,7 +10,7 @@ import (
 // Version of the kd binary, set at release build time
 // (-ldflags "-X github.com/kahojin/kahdocs/internal/version.Version=0.4.0").
 // Pre-release suffixes ("-dev") are ignored by constraints.
-var Version = "0.4.0-dev"
+var Version = "0.4.1-dev"
 
 // Release returns the version without its pre-release or build suffix ("0.4.0-dev" -> "0.4.0").
 func Release() string {

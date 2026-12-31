@@ -33,6 +33,7 @@ commands: `config`, `decision list|show`, `spec history`, `check`, `version`. Se
 `sync`, `migrate`, `pin`. Called by git: `merge-driver`, `hook prepare-commit-msg` (hidden).
 
 ## History
+- 2026-12-31T13:24 ; Kahojin ; verified
 - 2026-12-30T20:18 ; Kahojin ; verified
 - 2026-12-30T14:28 ; Kahojin ; verified
 - 2026-12-30T14:14 ; Kahojin ; verified
