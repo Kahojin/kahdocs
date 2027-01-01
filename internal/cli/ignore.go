@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -34,13 +35,22 @@ func (r ignoreResult) Text() string {
 	return strings.Join(out, "\n")
 }
 
-// repoRel turns a path given on the command line (relative to the working directory) into a
-// repository-relative slash path.
+// repoRel turns a path given on the command line into a repository-relative slash path. A relative
+// path is resolved with git's own prefix of the working directory, so short (8.3) and long forms
+// of the same folder agree.
 func repoRel(cfg *config.Config, workDir, p string) string {
-	if !filepath.IsAbs(p) {
-		p = filepath.Join(workDir, p)
+	if filepath.IsAbs(p) {
+		if rel, err := filepath.Rel(workDir, p); err == nil && !strings.HasPrefix(rel, "..") {
+			p = rel
+		} else {
+			return cfg.Rel(filepath.Clean(p))
+		}
 	}
-	return cfg.Rel(filepath.Clean(p))
+	prefix, err := gitx.Run(workDir, "rev-parse", "--show-prefix")
+	if err != nil {
+		return cfg.Rel(filepath.Join(workDir, p))
+	}
+	return path.Clean(strings.TrimSpace(prefix) + filepath.ToSlash(p))
 }
 
 func ignoreCommand(a *app) *cobra.Command {
