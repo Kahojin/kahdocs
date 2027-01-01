@@ -7,7 +7,7 @@ this file names its keys instead of restating values.
 
 Nothing to install: the project versions a launcher, `.kahdocs/kd` (`.kahdocs/kd.cmd` from cmd or
 PowerShell). It runs the exact kd version pinned by `kd_version` in `.kahdocs/config.toml`
-(0.4.0): downloaded once from the Kahdocs releases, checksum verified, cached per user.
+(0.4.2): downloaded once from the Kahdocs releases, checksum verified, cached per user.
 Hooks, the merge driver, skills and CI call the launcher. `KD_BIN=<path>` runs a local build
 instead. `kd pin <version>` moves the project to another version (within the `kahdocs`
 constraint). Below, `kd` stands for the launcher.
@@ -177,6 +177,9 @@ open → proposed → accepted → implemented → superseded | revoked
 - Decision: its id. Spec section: `spec:<id>#<key>`; whole spec: `spec:<id>`.
 - Pending work in code reads `TODO(<id>)`. Tests cite the decision they enforce.
 - In docs, fenced blocks and inline code are examples, never references.
+- Something that only looks like a decision id (a 6-letter word after `D-`, say) is declared once,
+  for one file: `kd ignore <id> <file> --reason "…"` (`--list`, `--remove`). The list,
+  `.kahdocs/ignore.toml`, is versioned; `kd check` reports entries that no longer match.
 - Computed from references: dependency graph, broken references, **impact** (a referenced doc
   changed its links after this doc's last history entry).
 

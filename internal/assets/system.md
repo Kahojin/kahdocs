@@ -177,6 +177,9 @@ open → proposed → accepted → implemented → superseded | revoked
 - Decision: its id. Spec section: `spec:<id>#<key>`; whole spec: `spec:<id>`.
 - Pending work in code reads `TODO(<id>)`. Tests cite the decision they enforce.
 - In docs, fenced blocks and inline code are examples, never references.
+- Something that only looks like a decision id (a 6-letter word after `D-`, say) is declared once,
+  for one file: `kd ignore <id> <file> --reason "…"` (`--list`, `--remove`). The list,
+  `.kahdocs/ignore.toml`, is versioned; `kd check` reports entries that no longer match.
 - Computed from references: dependency graph, broken references, **impact** (a referenced doc
   changed its links after this doc's last history entry).
 

@@ -58,6 +58,7 @@ arm64. With `[integration].github_actions`, `kd sync` writes `.github/workflows/
 calling the reusable `.github/workflows/check.yml` at the pinned version.
 
 ## History
+- 2027-01-01T21:19 ; Kahojin ; verified
 - 2026-12-31T13:24 ; Kahojin ; verified
 - 2026-12-30T20:18 ; Kahojin ; + distribution>D-h3gj5c
 - 2026-12-30T20:18 ; Kahojin ; ++ distribution

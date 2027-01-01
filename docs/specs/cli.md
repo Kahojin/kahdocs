@@ -30,9 +30,10 @@ or refused operation.
 Write commands (`decision`, `doc new`, `spec record|verify`, `clean`) go through `app.mutate`:
 open the engine, apply, regenerate the rules (spec:integration#rules), report the changes. Read
 commands: `config`, `decision list|show`, `spec history`, `check`, `version`. Setup: `init`,
-`sync`, `migrate`, `pin`. Called by git: `merge-driver`, `hook prepare-commit-msg` (hidden).
+`sync`, `migrate`, `pin`, `ignore`. Called by git: `merge-driver`, `hook prepare-commit-msg` (hidden).
 
 ## History
+- 2027-01-01T21:19 ; Kahojin ; verified
 - 2026-12-31T13:24 ; Kahojin ; verified
 - 2026-12-30T20:18 ; Kahojin ; verified
 - 2026-12-30T14:28 ; Kahojin ; verified

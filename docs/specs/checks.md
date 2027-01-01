@@ -14,7 +14,8 @@ code: internal/checks/**
 
 Headers per type, ids and duplicates, locations, markers against the replayed history, marker
 stamps, citations of non-citable decisions, decision fields and timestamps, supersession links in
-both directions, references, consent rules missing from `.claude/settings.json`.
+both directions, references, consent rules missing from `.claude/settings.json`, an unreadable `.kahdocs/ignore.toml`
+(error) and its entries whose file is gone or no longer contains the id (`ignore.stale`).
 
 ## Lifecycle
 KHD:Decisions:lifecycle D-k7wc35 D-vg3jz3 @2026-12-19T23:00
@@ -40,6 +41,7 @@ Duplicate decision ids are reported as a probable merge conflict, status/folder 
 move, replay errors as possibly merged concurrent entries.
 
 ## History
+- 2027-01-01T21:19 ; Kahojin ; verified
 - 2026-12-30T20:18 ; Kahojin ; verified
 - 2026-12-30T14:29 ; Kahojin ; verified
 - 2026-12-30T14:28 ; Kahojin ; verified

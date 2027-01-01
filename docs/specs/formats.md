@@ -35,6 +35,14 @@ each key's last link change. `history.Diff` returns the ops turning the replay i
 markers and history entries excluded) and in tracked code outside the docs root, the rules folder
 and `.kahdocs/` (`[refs].scan_exclude` applied, binaries and files over 1 MB skipped).
 
+## Ignored references
+KHD:Decisions:ignored-refs D-thyc2t @2027-01-01T21:19
+
+`.kahdocs/ignore.toml` lists the (id, file) pairs that are not decision references, written only by
+`kd ignore` (`internal/cli/ignore.go`): it refuses a file git does not track or an id kd does not
+detect in it, keeps the list sorted, and `--remove` drops an entry. `refs.Scan` leaves out the
+decision and TODO references of a listed id in its file only (`internal/refs/ignore.go`).
+
 ## Git access
 
 `internal/gitx` reads blobs of other revisions with one `cat-file --batch`, a commit range with one
@@ -42,6 +50,8 @@ and `.kahdocs/` (`[refs].scan_exclude` applied, binaries and files over 1 MB ski
 git `:(glob)` semantics with brace expansion (`internal/glob`).
 
 ## History
+- 2027-01-01T21:19 ; Kahojin ; + ignored-refs>D-thyc2t
+- 2027-01-01T21:19 ; Kahojin ; ++ ignored-refs
 - 2026-12-30T20:18 ; Kahojin ; verified
 - 2026-12-30T14:29 ; Kahojin ; verified
 - 2026-12-30T14:28 ; Kahojin ; verified

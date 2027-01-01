@@ -395,3 +395,52 @@ func TestListFilters(t *testing.T) {
 		t.Fatal(out)
 	}
 }
+
+func TestIgnoreReferences(t *testing.T) {
+	e := setup(t)
+	e.Write("backend/models.py", "serial = Field()  # UPC/D-serial\n")
+	e.Write("backend/other.py", "# D-serial here too\n")
+	e.Commit("code")
+	_, warns := e.check()
+	contains(t, warns, "backend/models.py:1  unknown decision D-serial")
+
+	e.fails(2, "ignore", "D-aaaaaa", "backend/models.py") // not in the file
+	e.Write("backend/untracked.py", "# D-serial\n")
+	e.fails(2, "ignore", "D-serial", "backend/untracked.py") // not tracked
+	out := e.ok("ignore", "D-serial", "backend/models.py", "--reason", "field name")
+	if !strings.Contains(out, "D-serial  backend/models.py  — field name") {
+		t.Fatal(out)
+	}
+	if out := e.ok("ignore", "D-serial", "backend/models.py"); !strings.Contains(out, "already ignored") {
+		t.Fatal(out)
+	}
+	if !strings.Contains(e.Read(".kahdocs/ignore.toml"), "id = 'D-serial'") {
+		t.Fatal(e.Read(".kahdocs/ignore.toml"))
+	}
+	_, warns = e.check()
+	for _, w := range warns {
+		if strings.Contains(w, "backend/models.py") {
+			t.Fatalf("ignored reference still reported: %s", w)
+		}
+	}
+	contains(t, warns, "backend/other.py:1  unknown decision D-serial") // only that file is ignored
+
+	var res struct{ Ignored []map[string]string }
+	if err := json.Unmarshal([]byte(e.ok("ignore", "--list", "--json")), &res); err != nil || len(res.Ignored) != 1 {
+		t.Fatalf("list: %v %v", err, res)
+	}
+
+	// the file changes: the entry is stale
+	e.Write("backend/models.py", "serial = Field()\n")
+	e.Commit("rename")
+	_, warns = e.check()
+	contains(t, warns, "D-serial no longer appears in backend/models.py")
+	e.ok("ignore", "--remove", "D-serial", "backend/models.py")
+	e.fails(2, "ignore", "--remove", "D-serial", "backend/models.py")
+	_, warns = e.check()
+	for _, w := range warns {
+		if strings.Contains(w, "ignore") {
+			t.Fatalf("stale entry left: %s", w)
+		}
+	}
+}

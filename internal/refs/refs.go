@@ -35,8 +35,25 @@ func CodeFiles(cfg *config.Config) []string {
 	return out
 }
 
-// Scan returns the references of every document body and of tracked code.
+// Scan returns the references of every document body and of tracked code, minus the decision
+// and TODO references listed in .kahdocs/ignore.toml for their file.
 func Scan(cfg *config.Config, x *index.Index, withCode bool) []Ref {
+	all := scan(cfg, x, withCode)
+	ignored := ignoredSet(cfg)
+	if len(ignored) == 0 {
+		return all
+	}
+	out := all[:0]
+	for _, r := range all {
+		if (r.Kind == KindDecision || r.Kind == KindTodo) && ignored[ignoreKey(r.Rel, r.Target)] {
+			continue
+		}
+		out = append(out, r)
+	}
+	return out
+}
+
+func scan(cfg *config.Config, x *index.Index, withCode bool) []Ref {
 	var out []Ref
 	for _, d := range x.Docs {
 		if d.Header == nil {

@@ -503,6 +503,7 @@ func (r *run) warnings() {
 			r.add(Warning, ".claude/settings.json", 0, "consent-rules", "consent commands not gated (%s): run `kd sync`", strings.Join(missing, ", "))
 		}
 	}
+	r.ignores()
 	for _, dir := range engine.EmptyDirs(cfg) {
 		r.add(Warning, dir, 0, "empty-dir", "empty decision folder: `kd clean --empty`")
 	}
@@ -513,4 +514,31 @@ func first(s []string, n int) []string {
 		return s
 	}
 	return s[:n]
+}
+
+// ignores reports an unreadable ignore list and entries that no longer match their file.
+func (r *run) ignores() {
+	cfg := r.cfg
+	rel := config.Dir + "/" + refs.IgnoreFile
+	list, err := refs.LoadIgnores(cfg)
+	if err != nil {
+		r.add(Error, rel, 0, "ignore.invalid", "%v (the file is written by `kd ignore`)", err)
+		return
+	}
+	tracked := map[string]bool{}
+	if len(list) > 0 {
+		for _, f := range gitx.LsFiles(cfg.Root) {
+			tracked[f] = true
+		}
+	}
+	for _, ig := range list {
+		ids, err := refs.FileDecisionIDs(cfg, ig.File)
+		if !tracked[ig.File] || err != nil {
+			r.add(Warning, rel, 0, "ignore.stale", "%s in %s: the file is gone or untracked — `kd ignore --remove %s %s`", ig.ID, ig.File, ig.ID, ig.File)
+			continue
+		}
+		if !ids[ig.ID] {
+			r.add(Warning, rel, 0, "ignore.stale", "%s no longer appears in %s — `kd ignore --remove %s %s`", ig.ID, ig.File, ig.ID, ig.File)
+		}
+	}
 }
